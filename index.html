@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI REVOLUTION | Strategic Monitor</title>
+    <style>
+        :root {
+            /* Palette Cyberpunk Corporate */
+            --bg-deep: #030508;
+            --bg-panel: #0b1221;
+            --bg-card: rgba(13, 22, 36, 0.7);
+
+            --accent-cyan: #00f3ff;
+            --accent-purple: #bc13fe;
+            --accent-green: #00ff9d;
+            --accent-red: #ff2a6d;
+            --accent-gold: #ffd700;
+
+            --text-main: #e0f0ff;
+            --text-muted: #8899ac;
+            --border: #1e3a5f;
+
+            --font-ui: 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'Consolas', 'Monaco', monospace;
+
+            /* Impact Colors */
+            --impact-high: var(--accent-red);
+            --impact-med: var(--accent-gold);
+            --impact-low: var(--text-muted);
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(0, 243, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(188, 19, 254, 0.05) 0%, transparent 40%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UI COMPONENTS --- */
+
+        header {
+            background: rgba(3, 5, 8, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .brand h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+        }
+
+        .brand span {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* View Switcher */
+        .view-switch {
+            display: flex;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .switch-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .switch-btn.active {
+            background: var(--accent-cyan);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .search-input {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--accent-cyan);
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            width: 250px;
+            transition: 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .main-container {
+            padding: 30px;
+            flex-grow: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- MODE: NEWS GRID --- */
+        #newsView {
+            display: block;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            position: relative;
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent-cyan);
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            text-decoration: none;
+            display: block;
+        }
+
+        .card-title:hover {
+            color: var(--accent-cyan);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #aab;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 12px;
+            margin-top: auto;
+        }
+
+        .impact-badge {
+            font-size: 0.65rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 2px;
+            color: #000;
+        }
+
+        .impact-high {
+            background: var(--impact-high);
+            box-shadow: 0 0 8px var(--impact-high);
+        }
+
+        .impact-med {
+            background: var(--impact-med);
+        }
+
+        .impact-low {
+            background: #333;
+            color: #888;
+        }
+
+        .commandment-badge {
+            font-size: 0.65rem;
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 2px 6px;
+            border-radius: 10px;
+            cursor: help;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* --- MODE: TRENDS VIEW --- */
+        #trendsView {
+            display: none;
+        }
+
+        .trend-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .word-cloud-container {
+            grid-column: 1 / -1;
+            background: rgba(11, 18, 33, 0.5);
+            border: 1px solid var(--border);
+            height: 300px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        .cloud-word {
+            cursor: default;
+            transition: 0.3s;
+            line-height: 1;
+        }
+
+        .cloud-word:hover {
+            transform: scale(1.2);
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .trend-col {
+            background: rgba(13, 22, 36, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .col-header {
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .trend-val {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Colors for trends */
+        .color-radar {
+            color: var(--accent-cyan);
+        }
+
+        .color-accel {
+            color: var(--accent-green);
+        }
+
+        .color-drop {
+            color: var(--accent-red);
+        }
+
+        /* --- INFINITE SCROLL LOADER --- */
+        .sentinel-loader {
+            text-align: center;
+            padding: 40px;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            grid-column: 1 / -1;
+            min-height: 100px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent-cyan);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(3, 5, 8, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            display: none;
+        }
+
+        .loader-box {
+            border: 2px solid var(--accent-cyan);
+            padding: 20px 40px;
+            background: #000;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .trend-dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .word-cloud-container {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .toolbar {
+                width: 100%;
+                justify-content: center;
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-container {
+                padding: 15px;
+            }
+
+            .trend-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="loading-overlay" id="initialLoader">
+        <div class="loader-box">Inicializando Neural Feed...</div>
+    </div>
+
+    <header>
+        <div class="brand">
+            <h1>AI Revolution</h1>
+            <span>Neural Intelligence Monitor v4.1</span>
+        </div>
+
+        <div class="toolbar">
+            <div class="view-switch">
+                <button class="switch-btn active" id="btnViewNews" onclick="switchView('news')">Feed</button>
+                <button class="switch-btn" id="btnViewTrends" onclick="switchView('trends')">Tendências</button>
+            </div>
+            <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar...">
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- NEWS VIEW -->
+        <div id="newsView">
+            <div class="section-title">
+                <span>Últimas Atualizações (Brasil & Mundo)</span>
+                <span id="statusIndicator" style="opacity: 0.5;">LIVE STREAM</span>
+            </div>
+
+            <div id="newsFeed" class="news-grid">
+                <!-- Cards inserted here -->
+            </div>
+
+            <div id="scrollSentinel" class="sentinel-loader">
+                <div class="spinner"></div>
+                <span>Aguardando sinal...</span>
+            </div>
+
+            <div id="endMessage"
+                style="display:none; text-align: center; padding: 40px; color: var(--text-muted); grid-column: 1/-1;">
+                Zero Point alcançado. Fim do arquivo.
+            </div>
+        </div>
+
+        <!-- TRENDS VIEW -->
+        <div id="trendsView">
+            <div class="section-title">
+                <span>Análise de Padrões Neurais</span>
+                <span style="opacity: 0.5;">REAL-TIME SYNTHESIS</span>
+            </div>
+
+            <div class="trend-dashboard">
+                <div id="wordCloud" class="word-cloud-container">
+                    <!-- Word Cloud generated here -->
+                </div>
+
+                <div class="trend-col">
+                    <div class="col-header color-radar">
+                        <span>📡 No Radar (24h)</span>
+                    </div>
+                    <div id="colRadar" class="col-content"></div>
+                </div>
+
+                <div class="trend-col">
+                    <div class="col-header color-accel">
+                        <span>🚀 Em Aceleração</span>
+                    </div>
+                    <div id="colAccel" class="col-content"></div>
+                </div>
+
+                <div class="trend-col">
+                    <div class="col-header color-drop">
+                        <span>📉 Esfriando</span>
+                    </div>
+                    <div id="colDrop" class="col-content"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * AI REVOLUTION - CORE v4.1 with XML Parser
+         */
+
+        const CONFIG = {
+            pageSize: 10,
+            baseIds: { hl: 'pt-BR', gl: 'BR', ceid: 'BR:pt-419' },
+            rssApi: 'https://api.rss2json.com/v1/api.json?rss_url=',
+            baseQuery: 'Inteligência Artificial OR "AI" OR "Machine Learning" OR "LLM" OR "Robótica"',
+        };
+
+        const STATE = {
+            viewMode: 'news', // 'news' or 'trends'
+            allNews: [],
+            filteredNews: [],
+            displayedCount: 0,
+            filterTerm: '',
+            horizonStep: 0,
+            isFetching: false,
+            processedIds: new Set(),
+            hasMoreLocal: true
+        };
+
+        const COMMANDMENTS = {
+            1: { text: "Centrada no Humano", keywords: ["humano", "emprego", "social"] },
+            2: { text: "Segurança & Robustez", keywords: ["segurança", "safety", "risco"] },
+            3: { text: "Privacidade", keywords: ["privacidade", "dados", "lgpd"] },
+            4: { text: "Transparência", keywords: ["open source", "transparência"] },
+            5: { text: "Ética & Viés", keywords: ["viés", "ético", "moral"] },
+            6: { text: "Inovação", keywords: ["novo", "breakthrough", "modelo"] },
+            7: { text: "Mercado", keywords: ["ações", "investimento", "empresa", "startup"] },
+            8: { text: "Regulação", keywords: ["lei", "governo", "proibição"] }
+        };
+
+        const STOPWORDS = new Set([
+            "o", "a", "os", "as", "um", "uma", "de", "do", "da", "em", "no", "na", "por", "pelo", "pela", "para", "com", "sem", "que", "e", "é", "são",
+            "dos", "das", "nos", "nas", "aos", "às", "se", "seu", "sua", "foi", "está", "ter", "ser", "como", "mais", "mas", "ao", "ou", "não", "pode",
+            "vai", "fazer", "tudo", "sobre", "entre", "quando", "muito", "nosso", "isso", "esse", "este", "artificial", "intelligence", "inteligência", "ai", "ia", "new", "para", "the", "and", "of", "to", "in", "for", "on", "with", "at", "by", "from", "up", "about", "into", "over", "after"
+        ]);
+
+        // --- INIT ---
+        async function initApp() {
+            const sentinel = document.getElementById('scrollSentinel');
+            const observer = new IntersectionObserver(handleIntersect, { rootMargin: '300px' });
+
+            document.getElementById('initialLoader').style.display = 'flex';
+            await fetchNews(0);
+            document.getElementById('initialLoader').style.display = 'none';
+
+            applyFilters();
+            observer.observe(sentinel);
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                STATE.filterTerm = e.target.value.toLowerCase();
+                STATE.displayedCount = 0;
+                document.getElementById('newsFeed').innerHTML = '';
+                applyFilters();
+            });
+        }
+
+        // --- VIEW SWITCHING ---
+        window.switchView = function (mode) {
+            STATE.viewMode = mode;
+
+            // Buttons
+            document.getElementById('btnViewNews').classList.toggle('active', mode === 'news');
+            document.getElementById('btnViewTrends').classList.toggle('active', mode === 'trends');
+
+            // Views
+            document.getElementById('newsView').style.display = mode === 'news' ? 'block' : 'none';
+            document.getElementById('trendsView').style.display = mode === 'trends' ? 'block' : 'none';
+
+            if (mode === 'trends') {
+                analyzeAndRenderTrends();
+            }
+        };
+
+        // --- TREND ENGINE ---
+        function analyzeAndRenderTrends() {
+            if (STATE.allNews.length === 0) return;
+
+            // 1. Keyword Extraction
+            const keywords = {}; // { word: { count: 0, recentCount: 0, oldCount: 0 } }
+
+            // Define "Recent" splitting point (First 30% of sorted list is 'Recent', rest is 'Old' for trend calc)
+            const recentCutoff = Math.floor(STATE.allNews.length * 0.3);
+
+            STATE.allNews.forEach((item, index) => {
+                const isRecent = index < recentCutoff;
+                const words = extractKeywords(item.title + " " + item.description);
+
+                words.forEach(w => {
+                    if (!keywords[w]) keywords[w] = { total: 0, recent: 0, old: 0 };
+                    keywords[w].total++;
+                    if (isRecent) keywords[w].recent++;
+                    else keywords[w].old++;
+                });
+            });
+
+            // 2. Sort frequencies for Cloud
+            const sortedWords = Object.entries(keywords)
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 30); // Top 30 for cloud
+
+            renderWordCloud(sortedWords);
+
+            // 3. Stats for Columns
+            // Radar: High recent count, zero old count
+            const radar = [];
+            // Accel: High recent ratio vs old
+            const accel = [];
+            // Drop: High old ratio vs recent
+            const drop = [];
+
+            Object.entries(keywords).forEach(([word, stats]) => {
+                if (stats.total < 3) return; // Noise filter
+
+                if (stats.old === 0) {
+                    radar.push({ word, val: stats.recent });
+                } else {
+                    const ratio = stats.recent / (stats.old + 1); // Avoid div/0
+                    if (ratio > 1.0) accel.push({ word, val: ratio });
+                    else if (ratio < 0.2) drop.push({ word, val: ratio });
+                }
+            });
+
+            // Sort and Render Lists
+            renderTrendList('colRadar', radar.sort((a, b) => b.val - a.val).slice(0, 8), '🔥');
+            renderTrendList('colAccel', accel.sort((a, b) => b.val - a.val).slice(0, 8), '⚡');
+            renderTrendList('colDrop', drop.sort((a, b) => a.val - b.val).slice(0, 8), '❄️');
+        }
+
+        function extractKeywords(text) {
+            return text.toLowerCase()
+                .replace(/[^\w\sà-ú]/g, '') // remove punctuation
+                .split(/\s+/)
+                .filter(w => w.length > 3 && !STOPWORDS.has(w));
+        }
+
+        function renderWordCloud(words) {
+            const container = document.getElementById('wordCloud');
+            container.innerHTML = '';
+
+            const max = words[0][1].total;
+
+            words.forEach(([word, stats]) => {
+                const el = document.createElement('span');
+                el.className = 'cloud-word';
+                el.textContent = word;
+
+                // Size from 0.8rem to 3rem
+                const size = 0.8 + ((stats.total / max) * 2.5);
+                el.style.fontSize = `${size}rem`;
+
+                // Color based on "heat" (recent freq)
+                const heat = stats.recent / (stats.total || 1);
+                if (heat > 0.6) el.style.color = 'var(--accent-red)'; // Hot
+                else if (heat > 0.3) el.style.color = 'var(--accent-gold)'; // Warm
+                else el.style.color = 'var(--text-muted)'; // Cold
+
+                el.title = `${word}: ${stats.total} menções`;
+
+                container.appendChild(el);
+            });
+        }
+
+        function renderTrendList(id, items, icon) {
+            const container = document.getElementById(id);
+            container.innerHTML = '';
+
+            if (items.length === 0) {
+                container.innerHTML = '<div style="font-size:0.8rem;opacity:0.5;padding:10px;">Sem dados suficientes.</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'trend-item';
+                div.innerHTML = `
+                <span>${item.word}</span>
+                <span class="trend-val">${icon}</span>
+            `;
+                container.appendChild(div);
+            });
+        }
+
+        // --- INFINITE SCROLL LOGIC ---
+        function handleIntersect(entries) {
+            if (entries[0].isIntersecting) {
+                loadNextBatch();
+            }
+        }
+
+        async function loadNextBatch() {
+            if (STATE.isFetching) return;
+
+            if (STATE.displayedCount < STATE.filteredNews.length) {
+                renderBatch();
+                return;
+            }
+
+            // Expand Horizon
+            STATE.horizonStep++;
+            setSentinelStatus(true, `Acessando Arquivos: Nível ${STATE.horizonStep}...`);
+
+            const hasNewData = await fetchNews(STATE.horizonStep);
+
+            if (hasNewData) {
+                applyFilters(false);
+                renderBatch();
+                if (STATE.viewMode === 'trends') analyzeAndRenderTrends();
+            } else {
+                STATE.horizonStep++;
+                const retry = await fetchNews(STATE.horizonStep);
+                if (retry) {
+                    applyFilters(false);
+                    renderBatch();
+                    if (STATE.viewMode === 'trends') analyzeAndRenderTrends();
+                } else {
+                    handleEndOfFeed();
+                }
+            }
+        }
+
+        function getQueryForStep(step) {
+            if (step === 0) return { q: `${CONFIG.baseQuery} when:48h`, type: 'local' };
+            if (step === 1) return { q: `${CONFIG.baseQuery} when:7d`, type: 'local' };
+            if (step === 2) return { q: `${CONFIG.baseQuery} when:30d`, type: 'local' };
+            if (step === 3) return { q: `AI OR "Artificial Intelligence" when:30d`, type: 'global' };
+
+            const currentYear = new Date().getFullYear();
+            const yearsBack = step - 4; // 0, 1, 2...
+            const targetYear = currentYear - yearsBack;
+
+            if (targetYear < 2010) return null; // Stop at 2010
+
+            return {
+                q: `AI OR "Artificial Intelligence" after:${targetYear}-01-01 before:${targetYear}-12-31`,
+                type: 'global'
+            };
+        }
+
+        async function fetchNews(step) {
+            if (STATE.isFetching) return false;
+            STATE.isFetching = true;
+
+            try {
+                const queryConfig = getQueryForStep(step);
+                if (!queryConfig) return false;
+
+                const { q, type } = queryConfig;
+
+                let params = '';
+                if (type === 'local') {
+                    params = `hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+                } else {
+                    params = `hl=en-US&gl=US&ceid=US:en`;
+                }
+
+                const rssUrl = `https://news.google.com/rss/search?${params}&q=${encodeURIComponent(q)}`;
+
+                // USE ALLORIGINS PROXY + XML PARSING
+                // This bypasses rss2json "new feeds" limits
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`;
+
+                console.log(`[TimeMachine] Fetching Step ${step} via Proxy: ${q}`);
+
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+
+                if (data.contents) {
+                    // Parse XML manually
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(data.contents, "text/xml");
+                    const items = xmlDoc.querySelectorAll("item");
+
+                    let newCount = 0;
+                    items.forEach(node => {
+                        const newsItem = parseXmlItem(node);
+                        if (newsItem && !STATE.processedIds.has(newsItem.id)) {
+                            STATE.processedIds.add(newsItem.id);
+                            STATE.allNews.push(newsItem);
+                            newCount++;
+                        }
+                    });
+
+                    // Always re-sort by date
+                    STATE.allNews.sort((a, b) => b.rawDate - a.rawDate);
+
+                    STATE.isFetching = false;
+                    setSentinelStatus(true, "Carregando...");
+                    return newCount > 0;
+                } else {
+                    throw new Error("Conteúdo vazio ou erro no proxy.");
+                }
+            } catch (e) {
+                console.error(e);
+                STATE.isFetching = false;
+                setSentinelStatus(false, `Erro de Conexão: ${e.message}`);
+                return false;
+            }
+        }
+
+        function parseXmlItem(xmlNode) {
+            try {
+                const title = xmlNode.querySelector("title").textContent;
+                const link = xmlNode.querySelector("link").textContent;
+                const pubDate = xmlNode.querySelector("pubDate").textContent;
+                const description = xmlNode.querySelector("description")?.textContent || "";
+                const source = xmlNode.querySelector("source")?.textContent || "Google News";
+                const guid = xmlNode.querySelector("guid")?.textContent || link;
+
+                // Process manually
+                const text = (title + " " + description).toLowerCase();
+
+                let score = 0;
+                if (text.includes('urgente') || text.includes('agora')) score += 2;
+                if (['reuters', 'bloomberg', 'cnn', 'g1', 'mit'].some(src => source.toLowerCase().includes(src))) score += 1;
+
+                let impactLevel = 'low';
+                if (score >= 2) impactLevel = 'high';
+                else if (score >= 1) impactLevel = 'med';
+
+                let commandment = null;
+                for (const [id, data] of Object.entries(COMMANDMENTS)) {
+                    if (data.keywords.some(k => text.includes(k))) {
+                        commandment = { id, text: data.text };
+                        break;
+                    }
+                }
+
+                return {
+                    id: guid,
+                    title: title,
+                    link: link,
+                    date: new Date(pubDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                    rawDate: new Date(pubDate),
+                    source: source,
+                    description: stripHtml(description),
+                    impact: impactLevel,
+                    commandment,
+                    textIndex: text
+                };
+            } catch (e) {
+                console.warn("XML Parse Error", e);
+                return null;
+            }
+        }
+
+        function applyFilters(resetDisplay = true) {
+            if (!STATE.filterTerm) {
+                STATE.filteredNews = [...STATE.allNews];
+            } else {
+                STATE.filteredNews = STATE.allNews.filter(item =>
+                    item.textIndex.includes(STATE.filterTerm)
+                );
+            }
+
+            if (resetDisplay) {
+                STATE.displayedCount = 0;
+                document.getElementById('newsFeed').innerHTML = '';
+                document.getElementById('endMessage').style.display = 'none';
+                document.getElementById('scrollSentinel').style.display = 'flex';
+                renderBatch();
+            }
+        }
+
+        function renderBatch() {
+            if (STATE.viewMode === 'trends') return;
+
+            const container = document.getElementById('newsFeed');
+            const start = STATE.displayedCount;
+            const end = Math.min(start + CONFIG.pageSize, STATE.filteredNews.length);
+
+            if (start >= end) return;
+
+            const batch = STATE.filteredNews.slice(start, end);
+            const fragment = document.createDocumentFragment();
+
+            batch.forEach(item => {
+                fragment.appendChild(createCardElement(item));
+            });
+
+            container.appendChild(fragment);
+            STATE.displayedCount = end;
+
+            setSentinelStatus(true, "Aguardando...");
+        }
+
+        function handleEndOfFeed() {
+            document.getElementById('scrollSentinel').style.display = 'none';
+            document.getElementById('endMessage').style.display = 'block';
+        }
+
+        function setSentinelStatus(loading, text) {
+            const sen = document.getElementById('scrollSentinel');
+            if (!sen) return;
+            sen.querySelector('span').textContent = text;
+            sen.querySelector('.spinner').style.display = loading ? 'block' : 'none';
+        }
+
+        function createCardElement(item) {
+            const div = document.createElement('div');
+            div.className = 'card';
+            const tagHtml = item.commandment ? `<span class="commandment-badge tooltip">${item.commandment.text}</span>` : '';
+            div.innerHTML = `
+            <div class="card-meta"><span style="color: var(--accent-cyan);">${item.source}</span><span>${item.date}</span></div>
+            <div class="tags-container">
+                <span class="impact-badge impact-${item.impact}">${item.impact === 'high' ? 'DESTAQUE' : item.impact === 'med' ? 'RELEVANTE' : 'INFO'}</span>
+                ${tagHtml}
+            </div>
+            <a href="${item.link}" target="_blank" class="card-title">${item.title}</a>
+            <div class="card-desc">${item.description}</div>
+            <div class="card-footer"><span style="font-size:0.7rem; color:#555">ID: ${item.id.substring(item.id.length - 6)}</span><span>↗</span></div>
+        `;
+            return div;
+        }
+
+        function stripHtml(html) {
+            let tmp = document.createElement("DIV");
+            return html.replace(/<[^>]*>?/gm, '').substring(0, 200) + "...";
+        }
+
+        function extractDomain(url) {
+            try { return new URL(url).hostname.replace('www.', ''); } catch { return 'Fonte Externa'; }
+        }
+
+        initApp();
+
+    </script>
+</body>
+
+</html>
